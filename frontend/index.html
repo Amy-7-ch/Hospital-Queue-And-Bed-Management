@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Queue & Bed Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-hospital"></i>
+                <span>City General Hospital</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#beds" class="nav-link">Bed Status</a>
+                <a href="#queue" class="nav-link">OPD Queue</a>
+                <a href="#appointments" class="nav-link">Appointments</a>
+                <a href="admin.html" class="nav-link admin-link">
+                    <i class="fas fa-user-shield"></i> Admin
+                </a>
+            </nav>
+            <button class="mobile-menu-btn" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#home" class="mobile-nav-link">Home</a>
+        <a href="#beds" class="mobile-nav-link">Bed Status</a>
+        <a href="#queue" class="mobile-nav-link">OPD Queue</a>
+        <a href="#appointments" class="mobile-nav-link">Appointments</a>
+        <a href="admin.html" class="mobile-nav-link">Admin Panel</a>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section id="home" class="hero-section">
+            <div class="hero-content">
+                <h1>Smart Hospital Management</h1>
+                <p>Real-time bed availability, queue management, and appointment booking</p>
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-bed"></i>
+                        <div class="stat-info">
+                            <span class="stat-number" id="totalBeds">--</span>
+                            <span class="stat-label">Total Beds</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle"></i>
+                        <div class="stat-info">
+                            <span class="stat-number available" id="availableBeds">--</span>
+                            <span class="stat-label">Available</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-info">
+                            <span class="stat-number" id="totalWaiting">--</span>
+                            <span class="stat-label">In Queue</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="stat-info">
+                            <span class="stat-number" id="avgWaitTime">--</span>
+                            <span class="stat-label">Avg Wait</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bed Status Section -->
+        <section id="beds" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-bed"></i> Real-Time Bed Availability</h2>
+                <button class="refresh-btn" onclick="refreshBedData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div class="bed-summary-grid" id="bedSummaryGrid">
+                <!-- Bed cards will be dynamically loaded -->
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading bed data...
+                </div>
+            </div>
+            <div class="bed-legend">
+                <div class="legend-item">
+                    <span class="legend-color available"></span> Available
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color occupied"></span> Occupied
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color reserved"></span> Reserved
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color maintenance"></span> Maintenance
+                </div>
+            </div>
+        </section>
+
+        <!-- OPD Queue Section -->
+        <section id="queue" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-users"></i> OPD Queue & Wait Times</h2>
+                <button class="refresh-btn" onclick="refreshQueueData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            
+            <!-- Queue Registration Form -->
+            <div class="queue-form-container">
+                <h3><i class="fas fa-user-plus"></i> Join OPD Queue</h3>
+                <form id="queueForm" class="queue-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="patientName">Patient Name *</label>
+                            <input type="text" id="patientName" required placeholder="Enter patient name">
+                        </div>
+                        <div class="form-group">
+                            <label for="department">Department *</label>
+                            <select id="department" required>
+                                <option value="">Select Department</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="priority">Priority</label>
+                            <select id="priority">
+                                <option value="normal">Normal</option>
+                                <option value="high">High Priority</option>
+                                <option value="emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" placeholder="Enter phone number">
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-plus-circle"></i> Join Queue
+                    </button>
+                </form>
+            </div>
+
+            <!-- Queue Display -->
+            <div class="queue-display-grid" id="queueDisplayGrid">
+                <!-- Queue cards will be dynamically loaded -->
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading queue data...
+                </div>
+            </div>
+        </section>
+
+        <!-- Appointments Section -->
+        <section id="appointments" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-calendar-alt"></i> Book Appointment</h2>
+            </div>
+            
+            <div class="appointment-container">
+                <form id="appointmentForm" class="appointment-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="aptPatientName">Patient Name *</label>
+                            <input type="text" id="aptPatientName" required placeholder="Enter patient name">
+                        </div>
+                        <div class="form-group">
+                            <label for="aptPhone">Phone Number *</label>
+                            <input type="tel" id="aptPhone" required placeholder="Enter phone number">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="aptDepartment">Department *</label>
+                            <select id="aptDepartment" required>
+                                <option value="">Select Department</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="aptDate">Appointment Date *</label>
+                            <input type="date" id="aptDate" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="aptTimeSlot">Time Slot *</label>
+                            <select id="aptTimeSlot" required>
+                                <option value="">Select date first</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="aptReason">Reason for Visit</label>
+                            <input type="text" id="aptReason" placeholder="Brief description">
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-calendar-check"></i> Book Appointment
+                    </button>
+                </form>
+
+                <!-- Today's Appointments -->
+                <div class="today-appointments">
+                    <h3><i class="fas fa-calendar-day"></i> Today's Appointments</h3>
+                    <div class="appointments-list" id="todayAppointments">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Loading...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Token Display Modal -->
+        <div class="modal" id="tokenModal">
+            <div class="modal-content token-display">
+                <span class="close-modal" onclick="closeTokenModal()">&times;</span>
+                <div class="token-header">
+                    <i class="fas fa-ticket-alt"></i>
+                    <h2>Your Token Number</h2>
+                </div>
+                <div class="token-number" id="displayToken">--</div>
+                <div class="token-details">
+                    <p><strong>Department:</strong> <span id="displayDepartment">--</span></p>
+                    <p><strong>Estimated Wait:</strong> <span id="displayWaitTime">--</span></p>
+                    <p><strong>Position:</strong> <span id="displayPosition">--</span></p>
+                </div>
+                <p class="token-note">Please wait for your token to be called</p>
+                <button class="print-btn" onclick="printToken()">
+                    <i class="fas fa-print"></i> Print Token
+                </button>
+            </div>
+        </div>
+
+        <!-- Appointment Confirmation Modal -->
+        <div class="modal" id="appointmentModal">
+            <div class="modal-content appointment-confirmation">
+                <span class="close-modal" onclick="closeAppointmentModal()">&times;</span>
+                <div class="confirmation-header">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>Appointment Confirmed!</h2>
+                </div>
+                <div class="appointment-details">
+                    <p><strong>Appointment ID:</strong> <span id="confirmAptId">--</span></p>
+                    <p><strong>Patient:</strong> <span id="confirmPatient">--</span></p>
+                    <p><strong>Department:</strong> <span id="confirmDept">--</span></p>
+                    <p><strong>Date:</strong> <span id="confirmDate">--</span></p>
+                    <p><strong>Time:</strong> <span id="confirmTime">--</span></p>
+                </div>
+                <p class="confirmation-note">Please arrive 15 minutes before your scheduled time</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>City General Hospital</h3>
+                <p>Providing quality healthcare services</p>
+                <p><i class="fas fa-phone"></i> Emergency: 108</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#beds">Bed Availability</a>
+                <a href="#queue">OPD Queue</a>
+                <a href="#appointments">Book Appointment</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-map-marker-alt"></i> 123 Medical Center Road</p>
+                <p><i class="fas fa-envelope"></i> info@cityhospital.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 City General Hospital. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/beds.js"></script>
+    <script src="js/queue.js"></script>
+    <script src="js/appointments.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

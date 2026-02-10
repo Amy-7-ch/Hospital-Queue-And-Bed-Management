@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Dashboard - Real-Time Display</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+        }
+        
+        .dashboard-header {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            margin: 0;
+        }
+        
+        .dashboard-time {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-panel {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .panel-title {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bed-overview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        
+        .bed-stat-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .bed-stat-card h3 {
+            font-size: 0.9rem;
+            margin: 0 0 10px 0;
+            opacity: 0.8;
+        }
+        
+        .bed-stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        .bed-stat-card .bar {
+            height: 8px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        
+        .bed-stat-card .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .queue-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .queue-dept-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .dept-name {
+            font-weight: 600;
+        }
+        
+        .dept-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .dept-stat {
+            text-align: center;
+        }
+        
+        .dept-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .dept-stat-label {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+        
+        .current-token-display {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .now-serving {
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 10px;
+        }
+        
+        .big-token {
+            font-size: 5rem;
+            font-weight: 700;
+            color: #4CAF50;
+            text-shadow: 0 0 30px rgba(76, 175, 80, 0.5);
+        }
+        
+        .token-dept {
+            font-size: 1.5rem;
+            color: white;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bed-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .bed-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <h1><i class="fas fa-hospital"></i> City General Hospital</h1>
+        <div class="dashboard-time" id="currentTime">--</div>
+    </header>
+
+    <div class="dashboard-grid">
+        <!-- Bed Availability Panel -->
+        <div class="dashboard-panel">
+            <h2 class="panel-title">
+                <i class="fas fa-bed"></i> Bed Availability
+            </h2>
+            <div class="bed-overview" id="bedOverview">
+                <div class="loading" style="color: white;">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Current Token Panel -->
+        <div class="dashboard-panel">
+            <h2 class="panel-title">
+                <i class="fas fa-bullhorn"></i> Now Serving
+            </h2>
+            <div class="current-token-display" id="currentTokenDisplay">
+                <div class="now-serving">Now Calling Token</div>
+                <div class="big-token" id="currentToken">--</div>
+                <div class="token-dept" id="currentDept">--</div>
+            </div>
+        </div>
+
+        <!-- Queue Status Panel -->
+        <div class="dashboard-panel" style="grid-column: span 2;">
+            <h2 class="panel-title">
+                <i class="fas fa-users"></i> Department Queue Status
+            </h2>
+            <div class="queue-list" id="queueList">
+                <div class="loading" style="color: white;">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = 
+                now.toLocaleDateString('en-IN', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+        }
+        
+        // Fetch and display bed data
+        async function loadBedData() {
+            try {
+                const response = await fetch(`${API_BASE}/beds/summary`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayBedData(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading bed data:', error);
+            }
+        }
+        
+        function displayBedData(data) {
+            const container = document.getElementById('bedOverview');
+            
+            const colors = {
+                general: '#4CAF50',
+                icu: '#f44336',
+                emergency: '#ff9800',
+                pediatric: '#2196F3',
+                maternity: '#e91e63',
+                surgical: '#9c27b0'
+            };
+            
+            container.innerHTML = data.by_type.map(bed => `
+                <div class="bed-stat-card">
+                    <h3>${bed.ward_name}</h3>
+                    <div class="number" style="color: ${colors[bed.bed_type] || '#4CAF50'}">
+                        ${bed.available}/${bed.total}
+                    </div>
+                    <div class="bar">
+                        <div class="bar-fill" style="width: ${bed.occupancy_rate}%; background: ${colors[bed.bed_type] || '#4CAF50'}"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Fetch and display queue data
+        async function loadQueueData() {
+            try {
+                const response = await fetch(`${API_BASE}/queue/statistics`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayQueueData(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading queue data:', error);
+            }
+        }
+        
+        function displayQueueData(data) {
+            const container = document.getElementById('queueList');
+            
+            container.innerHTML = data.map(dept => `
+                <div class="queue-dept-item">
+                    <span class="dept-name">${dept.department_name}</span>
+                    <div class="dept-stats">
+                        <div class="dept-stat">
+                            <div class="dept-stat-value">${dept.total_waiting}</div>
+                            <div class="dept-stat-label">Waiting</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-value">${dept.last_called_token || '--'}</div>
+                            <div class="dept-stat-label">Current</div>
+                        </div>
+                        <div class="dept-stat">
+                            <div class="dept-stat-value">${dept.estimated_wait_time} min</div>
+                            <div class="dept-stat-label">Est. Wait</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update current token display (using first dept with activity)
+            const activeDeptwithToken = data.find(d => d.last_called_token > 0);
+            if (activeDeptwithToken) {
+                document.getElementById('currentToken').textContent = activeDeptwithToken.last_called_token;
+                document.getElementById('currentDept').textContent = activeDeptwithToken.department_name;
+            }
+        }
+        
+        // Initialize
+        function init() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            
+            loadBedData();
+            loadQueueData();
+            
+            // Auto refresh every 10 seconds
+            setInterval(() => {
+                loadBedData();
+                loadQueueData();
+            }, 10000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

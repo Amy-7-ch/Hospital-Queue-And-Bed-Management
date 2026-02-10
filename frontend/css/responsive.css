@@ -1,0 +1,283 @@
+/* =============================================
+   RESPONSIVE STYLES
+   ============================================= */
+
+/* Tablet Styles */
+@media screen and (max-width: 1024px) {
+    .hero-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .appointment-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .footer-content {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .queue-display-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .bed-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Mobile Styles */
+@media screen and (max-width: 768px) {
+    /* Header */
+    .nav-menu {
+        display: none;
+    }
+    
+    .mobile-menu-btn {
+        display: block;
+    }
+    
+    .header-container {
+        height: 60px;
+    }
+    
+    .logo {
+        font-size: 1.2rem;
+    }
+    
+    .logo i {
+        font-size: 1.5rem;
+    }
+    
+    .main-content {
+        margin-top: 60px;
+    }
+    
+    /* Hero */
+    .hero-section {
+        padding: 40px 15px;
+    }
+    
+    .hero-content h1 {
+        font-size: 1.8rem;
+    }
+    
+    .hero-content p {
+        font-size: 1rem;
+    }
+    
+    .hero-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    
+    .stat-card {
+        padding: 15px;
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stat-card i {
+        font-size: 1.8rem;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .stat-info {
+        text-align: center;
+    }
+    
+    /* Sections */
+    .section {
+        padding: 30px 15px;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .section-header h2 {
+        font-size: 1.4rem;
+    }
+    
+    /* Forms */
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .queue-form-container,
+    .appointment-form,
+    .today-appointments {
+        padding: 20px;
+    }
+    
+    /* Bed Cards */
+    .bed-summary-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .bed-card {
+        padding: 20px;
+    }
+    
+    /* Queue Cards */
+    .queue-display-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .queue-info {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+    
+    .queue-info-value {
+        font-size: 1.2rem;
+    }
+    
+    /* Modals */
+    .modal-content {
+        padding: 25px;
+        margin: 15px;
+    }
+    
+    .token-number {
+        font-size: 3.5rem;
+    }
+    
+    /* Footer */
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    
+    .footer {
+        padding: 40px 15px 15px;
+    }
+    
+    /* Legend */
+    .bed-legend {
+        gap: 15px;
+    }
+}
+
+/* Small Mobile Styles */
+@media screen and (max-width: 480px) {
+    .hero-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .stat-card {
+        flex-direction: row;
+        text-align: left;
+    }
+    
+    .stat-info {
+        text-align: left;
+    }
+    
+    .queue-info {
+        grid-template-columns: 1fr;
+    }
+    
+    .bed-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .appointment-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .appointment-time {
+        text-align: left;
+    }
+    
+    .bed-legend {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .refresh-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .submit-btn {
+        padding: 14px 20px;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .header,
+    .footer,
+    .nav-menu,
+    .mobile-menu,
+    .refresh-btn,
+    .submit-btn,
+    .modal {
+        display: none !important;
+    }
+    
+    .main-content {
+        margin-top: 0;
+    }
+    
+    .section {
+        page-break-inside: avoid;
+    }
+    
+    .bed-card,
+    .queue-card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}
+
+/* Landscape Mobile */
+@media screen and (max-width: 900px) and (orientation: landscape) {
+    .hero-section {
+        padding: 30px 20px;
+    }
+    
+    .hero-stats {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .modal-content {
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+}
+
+/* High DPI Displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .bed-card,
+    .queue-card,
+    .appointment-form {
+        border-width: 0.5px;
+    }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-primary: #0f172a;
+        --bg-secondary: #1e293b;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --border-color: #334155;
+    }
+}
