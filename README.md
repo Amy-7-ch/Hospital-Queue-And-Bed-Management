@@ -11,4 +11,4 @@ A comprehensive hospital management system with real-time bed availability, OPD 
 - **Admin Dashboard**: Complete hospital management interface
 - **Responsive Design**: Works on desktop, tablet, and mobile
 
-## Project Structure
+## Project Structure# Hospital-Queue-And-Bed-Management
