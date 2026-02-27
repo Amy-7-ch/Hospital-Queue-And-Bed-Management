@@ -12,3 +12,4 @@ A comprehensive hospital management system with real-time bed availability, OPD 
 - **Responsive Design**: Works on desktop, tablet, and mobile
 
 ## Project Structure# Hospital-Queue-And-Bed-Management
+# Hospital-Queue-And-Bed-Management
